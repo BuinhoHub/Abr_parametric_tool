@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABRI · Moldes paramétricos</title>
+<meta name="description" content="Ferramenta paramétrica aberta do projeto ABRI: moldes de conforto pós-cirúrgico em SVG para impressão e corte a laser.">
+<link rel="stylesheet" href="css/abri.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <div class="marca">
+      <span class="sigla">ABRI</span>
+      <span class="titulo" data-t="app.titulo">ABRI · Moldes paramétricos</span>
+    </div>
+    <nav class="linguas" aria-label="Língua">
+      <button data-lang="pt">PT</button><button data-lang="fr">FR</button><button data-lang="en">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main class="grelha">
+  <section class="painel" aria-label="Parâmetros">
+    <p class="sub" data-t="app.sub"></p>
+    <div class="aviso"><strong data-t="app.proto"></strong> — <span data-t="app.aviso"></span></div>
+
+    <h2 data-t="ui.modelo">Modelo</h2>
+    <div id="modelos" class="modelos" role="tablist"></div>
+    <p id="mod-desc" class="desc"></p>
+
+    <form id="params" autocomplete="off"></form>
+
+    <h2 data-t="ui.modo">Saída</h2>
+    <div id="modos" class="modos"></div>
+    <p id="modo-desc" class="desc"></p>
+    <label class="campo">
+      <span><span data-t="ui.mesa"></span></span>
+      <span class="ctl"><input type="number" id="mesa" value="600" min="200" max="3000" step="10"><em>mm</em></span>
+    </label>
+
+    <div class="accoes">
+      <button id="baixar" class="primario" data-t="ui.descarregar">Descarregar SVG</button>
+      <button id="repor" class="secundario" data-t="ui.repor">Repor</button>
+    </div>
+  </section>
+
+  <section class="vista" aria-label="Pré-visualização">
+    <div class="tela"><div id="preview"></div></div>
+    <p class="nota-vista"><span data-t="ui.ver"></span> <span id="total"></span></p>
+    <h2 data-t="ui.pecas">Peças</h2>
+    <table id="tabela">
+      <thead><tr><th data-t="ui.peca"></th><th data-t="ui.qtd"></th><th data-t="ui.material"></th><th data-t="ui.dim"></th><th data-t="ui.notas"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="rodape">
+  <img src="img/eu-cofunded-en.svg" alt="Co-funded by the European Union" class="ue">
+  <div>
+    <p data-t="rod.projeto"></p>
+    <p class="peq" data-t="rod.licenca"></p>
+  </div>
+</footer>
+
+<script src="vendor/clipper.js"></script>
+<script src="js/geom.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/modelos/almofada-coracao.js"></script>
+<script src="js/modelos/soutien-pos-mastectomia.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

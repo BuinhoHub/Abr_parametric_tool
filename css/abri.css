@@ -1,0 +1,75 @@
+@font-face { font-family: Asap; src: url(../fonts/Asap-Variable.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+:root {
+  --azul: #2364ff; --verm: #ff5050; --amar: #ffc850; --fundo: #fafafa; --texto: #1d1d1f; --cinza: #6b6b70; --linha: #e3e3e8;
+  --r: 20px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Asap, Arial, sans-serif; background: var(--fundo); color: var(--texto); font-size: 15px; line-height: 1.45; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--azul); margin: 22px 0 8px; }
+h2::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--azul); margin-right: 8px; vertical-align: 1px; }
+
+.topo { background: var(--azul); color: var(--fundo); }
+.topo-in { max-width: 1440px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.marca { display: flex; align-items: baseline; gap: 14px; }
+.sigla { font-weight: 800; font-size: 26px; letter-spacing: .04em; }
+.titulo { font-size: 16px; opacity: .92; }
+.linguas button { background: transparent; border: 1px solid rgba(250,250,250,.5); color: var(--fundo); font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 20px; margin-left: 6px; cursor: pointer; }
+.linguas button.on { background: var(--fundo); color: var(--azul); font-weight: 700; }
+
+.grelha { max-width: 1440px; margin: 0 auto; padding: 18px 24px 30px; display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .grelha { grid-template-columns: 1fr; } }
+
+.painel { background: #fff; border-radius: var(--r); padding: 18px 22px 22px; border: 1px solid var(--linha); position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 900px) { .painel { position: static; max-height: none; } }
+.sub { margin: 0 0 12px; color: var(--cinza); }
+.aviso { border-left: 4px solid var(--verm); padding: 6px 0 6px 12px; font-size: 13px; color: #3c3c3c; }
+.desc { font-size: 13px; color: var(--cinza); margin: 8px 0 0; }
+
+.modelos, .modos { display: flex; flex-direction: column; gap: 6px; }
+.modelos button, .modos button { text-align: left; font: inherit; background: var(--fundo); border: 1px solid var(--linha); border-radius: 14px; padding: 9px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.modelos button.on, .modos button.on { border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); }
+.etq { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 20px; background: var(--amar); color: #3c3c3c; white-space: nowrap; }
+.etq.exp { background: #ffe0e0; }
+
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--azul); margin: 22px 0 6px; padding: 0; }
+legend::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--azul); margin-right: 8px; vertical-align: 1px; }
+.campo { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+.campo > span:first-child { font-size: 14px; }
+.campo small { grid-column: 1 / -1; color: var(--cinza); font-size: 12px; }
+.ctl { display: flex; align-items: center; gap: 6px; }
+.ctl em { font-style: normal; color: var(--cinza); font-size: 12px; min-width: 18px; }
+.campo input[type=number] { width: 78px; font: inherit; padding: 5px 8px; border: 1px solid var(--linha); border-radius: 10px; text-align: right; background: var(--fundo); }
+.campo input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--azul); }
+.campo select { font: inherit; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo); }
+.campo input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--azul); }
+.campo.oculto { display: none; }
+.pres { display: flex; gap: 6px; flex-wrap: wrap; }
+.campo.preset { grid-template-columns: 1fr; }
+.pres button { font: inherit; font-size: 13px; border: 1px solid var(--linha); background: var(--fundo); border-radius: 20px; padding: 3px 10px; cursor: pointer; }
+.pres button.on { background: var(--azul); color: var(--fundo); border-color: var(--azul); }
+
+.accoes { display: flex; gap: 8px; margin-top: 18px; }
+.primario { flex: 1; font: inherit; font-weight: 700; background: var(--verm); color: #fff; border: 0; border-radius: 20px; padding: 11px 16px; cursor: pointer; }
+.primario:hover { filter: brightness(.95); }
+.secundario { font: inherit; background: transparent; border: 1px solid var(--linha); border-radius: 20px; padding: 10px 14px; cursor: pointer; }
+
+.vista { min-width: 0; }
+.tela { background: #fff; border: 1px solid var(--linha); border-radius: var(--r); padding: 18px; min-height: 360px; overflow: auto;
+  background-image: linear-gradient(var(--linha) 1px, transparent 1px), linear-gradient(90deg, var(--linha) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
+#preview.laser svg path { stroke-width: 1px; vector-effect: non-scaling-stroke; }
+#preview svg { width: 100%; height: auto; max-height: 72vh; display: block; }
+.nota-vista { font-size: 12px; color: var(--cinza); margin: 8px 4px 0; }
+#total { font-weight: 700; color: var(--texto); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border-radius: var(--r); overflow: hidden; border: 1px solid var(--linha); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--cinza); font-weight: 600; }
+td.num { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+.rodape { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; display: flex; gap: 22px; align-items: center; border-top: 1px solid var(--linha); color: #3c3c3c; font-size: 14px; }
+.rodape p { margin: 2px 0; }
+.rodape .peq { font-size: 12px; color: var(--cinza); }
+.ue { height: 44px; }
