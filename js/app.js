@@ -148,6 +148,7 @@
           tr.innerHTML = `<td><strong>${pc.nome}</strong></td><td class="num">${pc.qty}</td><td>${pc.material}</td><td class="num">${(b.w / 10).toFixed(1)} × ${(b.h / 10).toFixed(1)} cm</td><td>${pc.nota || ''}</td>`;
           tb.appendChild(tr);
         });
+        contarFolhas();
         escreverHash();
       } catch (e) {
         console.error(e);
@@ -155,11 +156,73 @@
       }
     });
   }
-  function baixar() {
-    if (!ultimo) return;
+  function nomeBase() {
     const m = mod(), v = st.v[m.id];
     const nums = m.params.filter(p => p.tipo === 'num' && p.un === 'cm').slice(0, 2).map(p => v[p.id]).join('x');
-    const nome = `abri_${m.id}_${nums}_${st.modo.replace('+', '-')}.svg`;
+    return `abri_${m.id}_${nums}_${st.modo.replace('+', '-')}`;
+  }
+  function optsFolhas() {
+    return {
+      papel: $('#papel').value, orient: $('#orient').value,
+      sobrepor: Math.max(0, +$('#sobrepor').value || 0), margem: Math.max(3, +$('#margemImp').value || 10),
+      saltarVazias: $('#saltar').checked, caixas: ultimo ? ultimo.out.caixas : null,
+      t, titulo: 'ABRI — ' + t(mod().nome)
+    };
+  }
+  function contarFolhas() {
+    if (!ultimo || !window.ABRI_EXPORT) return;
+    const o = optsFolhas(), g = ABRI_EXPORT.grelha(ultimo.out.w, ultimo.out.h, o);
+    $('#nfolhas').textContent = t('ex.n_folhas', { n: g.usadas });
+    const svg = $('#preview svg');
+    if (!svg) return;
+    const velho = svg.querySelector('#grelha-folhas'); if (velho) velho.remove();
+    if (!$('#verFolhas').checked) return;
+    const NS = 'http://www.w3.org/2000/svg', grp = document.createElementNS(NS, 'g');
+    grp.setAttribute('id', 'grelha-folhas');
+    g.tiles.forEach(tl => {
+      const skip = o.saltarVazias && tl.vazio;
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', tl.x0); r.setAttribute('y', tl.y0);
+      r.setAttribute('width', Math.min(g.ax, ultimo.out.w - tl.x0)); r.setAttribute('height', Math.min(g.ay, ultimo.out.h - tl.y0));
+      r.setAttribute('fill', skip ? 'rgba(0,0,0,0.04)' : 'rgba(35,100,255,0.04)');
+      r.setAttribute('stroke', skip ? '#bbb' : '#2364ff'); r.setAttribute('stroke-width', '1px');
+      r.setAttribute('vector-effect', 'non-scaling-stroke'); r.setAttribute('stroke-dasharray', '6 4');
+      grp.appendChild(r);
+      const tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', tl.x0 + 4); tx.setAttribute('y', tl.y0 + 14);
+      tx.setAttribute('font-size', '12'); tx.setAttribute('font-family', 'Asap, sans-serif'); tx.setAttribute('font-weight', '700');
+      tx.setAttribute('fill', skip ? '#aaa' : '#2364ff'); tx.textContent = skip ? '—' : tl.nome;
+      grp.appendChild(tx);
+    });
+    svg.appendChild(grp);
+  }
+  async function exportarPDF(qual) {
+    if (!ultimo) return;
+    const btns = document.querySelectorAll('.exportar button');
+    btns.forEach(b => { b.disabled = true; });
+    $('#ex-estado').textContent = t('ex.a_gerar');
+    try {
+      const out = ultimo.out;
+      if (qual === 'inteiro') {
+        const nome = nomeBase() + '_tamanho-real.pdf';
+        await ABRI_EXPORT.pdfInteiro(out.svg, out.w, out.h, nome, { titulo: 'ABRI — ' + t(mod().nome) });
+        $('#ex-estado').textContent = t('ex.pronto', { f: nome });
+      } else {
+        const o = optsFolhas();
+        const nome = nomeBase() + '_folhas-' + o.papel + '.pdf';
+        await ABRI_EXPORT.pdfFolhas(out.svg, out.w, out.h, nome, o);
+        $('#ex-estado').textContent = t('ex.pronto', { f: nome });
+      }
+    } catch (e) {
+      console.error(e);
+      $('#ex-estado').textContent = t('ex.erro', { e: e.message });
+    } finally {
+      btns.forEach(b => { b.disabled = false; });
+    }
+  }
+  function baixar() {
+    if (!ultimo) return;
+    const nome = nomeBase() + '.svg';
     const blob = new Blob([ultimo.out.svg], { type: 'image/svg+xml' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = nome;
@@ -172,6 +235,9 @@
   document.querySelectorAll('.linguas button').forEach(b => b.onclick = () => { st.lang = b.dataset.lang; construir(); });
   $('#mesa').onchange = e => { st.mesa = Math.max(200, +e.target.value || 600); render(); };
   $('#baixar').onclick = baixar;
+  $('#pdf1').onclick = () => exportarPDF('inteiro');
+  $('#pdfFolhas').onclick = () => exportarPDF('folhas');
+  ['#papel', '#orient', '#sobrepor', '#margemImp', '#saltar', '#verFolhas'].forEach(id => { $(id).onchange = contarFolhas; });
   $('#repor').onclick = () => { st.v[st.modelo] = defaults(mod()); construir(); };
   lerHash();
   construir();

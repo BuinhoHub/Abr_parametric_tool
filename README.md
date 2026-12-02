@@ -28,6 +28,13 @@ lateral (cava, para cobrir cicatrizes), volume da taça, altura das costas e da 
 - **Laser — só corte:** contorno a vermelho `#FF0000`, traço 0,01 mm, sem texto.
 - **Laser — corte + marcas:** corte a vermelho + piques/marcas a azul `#0000FF` (gravar/marcar a baixa potência).
 - Em modo laser as peças «na dobra» saem **desdobradas** (o laser corta uma camada).
+- **Exportar** (barra por cima da pré-visualização): **SVG**, **PDF tamanho real** (uma página do tamanho do molde,
+  para plotter/reprografia) e **PDF em folhas** (tiling).
+- **Tiling:** papel A4 / A3 / Letter, orientação automática (escolhe a que gasta menos folhas), sobreposição e margem
+  da impressora configuráveis, salta folhas vazias. 1.ª página = mapa de montagem com a grelha e instruções; cada folha
+  tem coordenada (A1, B1…), faixa de sobreposição azul clara, linha tracejada «alinhar aqui», alvos vermelhos de
+  registo iguais nas duas folhas vizinhas e indicação das folhas que juntam à direita e em baixo. Opção «ver folhas
+  na pré-visualização». Escala verificada: o quadrado de teste mede 50,0 mm no PDF.
 - As peças dispõem-se por filas até à **largura útil da mesa** (por defeito 600 mm).
 - O URL guarda a configuração (`#m=…&largura=…`): copiar o link para partilhar um molde com colegas.
 
@@ -70,4 +77,4 @@ encaixada, quadrado de teste, A0/A4, sentido do estiramento).
 
 ## Dependências
 
-`vendor/clipper.js` — Clipper 6.4.2 (Angus Johnson, Boost Software License). Fonte Asap (OFL). Logótipo UE oficial.
+`vendor/clipper.js` — Clipper 6.4.2 (Angus Johnson, Boost Software License); `vendor/jspdf.umd.min.js` — jsPDF 2.5.2 (MIT); `vendor/svg2pdf.umd.min.js` — svg2pdf.js 2.2.4 (MIT). Fonte Asap (OFL). Logótipo UE oficial.

@@ -193,7 +193,9 @@
     o.push(`<title>${esc(opts.titulo || 'ABRI')}</title>`);
     if (opts.meta) o.push(`<desc>${esc(opts.meta)}</desc>`);
     o.push(`<g id="pecas" transform="translate(${M} ${M})" fill="none" stroke-linejoin="round">`);
+    const caixas = [];
     for (const pc of pieces) {
+      { const b = bbox([pc.cut].concat((pc.grades || []).map(g => g.cut))); caixas.push({ x0: b.x0 + pc.dx + M - 3, y0: b.y0 + pc.dy + M - 3, x1: b.x1 + pc.dx + M + 3, y1: b.y1 + pc.dy + M + 3 }); }
       const tr = P => P.map(p => [p[0] + pc.dx, p[1] + pc.dy]);
       o.push(`<g id="peca-${pc.id}">`);
       // corte
@@ -251,6 +253,7 @@
     o.push(`</g>`);
     if (!laser) {
       const y = L.h + M + 15;
+      caixas.push({ x0: M, y0: y, x1: Math.min(W, M + 230), y1: y + 52 });
       o.push(`<g id="teste" transform="translate(${M} ${y})" font-family="Asap, Arial, sans-serif" fill="#111">`);
       o.push(`<rect x="0" y="0" width="50" height="50" fill="none" stroke="#111" stroke-width="0.35"/>`);
       o.push(`<text x="25" y="27" font-size="4" text-anchor="middle">5 × 5 cm</text>`);
@@ -258,7 +261,7 @@
       o.push(`</g>`);
     }
     o.push(`</svg>`);
-    return { svg: o.join('\n'), w: W, h: H };
+    return { svg: o.join('\n'), w: W, h: H, caixas };
   }
 
   G.ABRI_GEOM = { cubic, path, add, sub, mul, dist, lerp, polyLength, dedupe, area, bbox, along, locate, offset, clip, finishPiece, unfold, layout, toSVG };

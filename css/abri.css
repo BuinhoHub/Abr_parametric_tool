@@ -56,6 +56,20 @@ legend::before { content: ''; display: inline-block; width: 7px; height: 7px; ba
 .secundario { font: inherit; background: transparent; border: 1px solid var(--linha); border-radius: 20px; padding: 10px 14px; cursor: pointer; }
 
 .vista { min-width: 0; }
+.exportar { background: #fff; border: 1px solid var(--linha); border-radius: var(--r); padding: 14px 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ex-grupo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.ex-grupo.folhas { border-top: 1px solid var(--linha); padding-top: 12px; }
+.ex-tit { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--azul); font-weight: 600; width: 100%; }
+.ex-grupo label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--cinza); }
+.ex-grupo label.chk { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--texto); padding-bottom: 8px; }
+.ex-grupo select, .ex-grupo input[type=number] { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); color: var(--texto); }
+.ex-grupo input[type=number] { width: 64px; text-align: right; }
+.ex-grupo input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--azul); }
+.exportar .primario { flex: 0 0 auto; padding: 9px 16px; }
+.exportar .primario.alt { background: var(--azul); }
+.exportar .primario:disabled { opacity: .5; cursor: wait; }
+#nfolhas { font-weight: 400; opacity: .9; }
+.ex-estado { margin: 0; font-size: 12px; color: var(--cinza); min-height: 1em; }
 .tela { background: #fff; border: 1px solid var(--linha); border-radius: var(--r); padding: 18px; min-height: 360px; overflow: auto;
   background-image: linear-gradient(var(--linha) 1px, transparent 1px), linear-gradient(90deg, var(--linha) 1px, transparent 1px); background-size: 24px 24px; background-position: -1px -1px; }
 #preview.laser svg path { stroke-width: 1px; vector-effect: non-scaling-stroke; }

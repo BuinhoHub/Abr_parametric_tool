@@ -40,12 +40,33 @@
     </label>
 
     <div class="accoes">
-      <button id="baixar" class="primario" data-t="ui.descarregar">Descarregar SVG</button>
       <button id="repor" class="secundario" data-t="ui.repor">Repor</button>
     </div>
   </section>
 
   <section class="vista" aria-label="Pré-visualização">
+    <div class="exportar" aria-label="Exportar">
+      <div class="ex-grupo">
+        <span class="ex-tit" data-t="ex.tit">Exportar</span>
+        <button id="baixar" class="primario" data-t="ex.svg">SVG</button>
+        <button id="pdf1" class="primario alt" data-t="ex.pdf1">PDF tamanho real</button>
+      </div>
+      <div class="ex-grupo folhas">
+        <span class="ex-tit" data-t="ex.folhas.tit">Imprimir em folhas</span>
+        <label><span data-t="ex.papel">Papel</span>
+          <select id="papel"><option>A4</option><option>A3</option><option>Letter</option></select></label>
+        <label><span data-t="ex.orient">Orientação</span>
+          <select id="orient"><option value="auto" data-t="ex.o.auto">automática</option><option value="retrato" data-t="ex.o.retrato">retrato</option><option value="paisagem" data-t="ex.o.paisagem">paisagem</option></select></label>
+        <label><span data-t="ex.sobrepor">Sobreposição</span>
+          <span class="ctl"><input type="number" id="sobrepor" value="10" min="0" max="40" step="1"><em>mm</em></span></label>
+        <label><span data-t="ex.margem">Margem da impressora</span>
+          <span class="ctl"><input type="number" id="margemImp" value="10" min="3" max="25" step="1"><em>mm</em></span></label>
+        <label class="chk"><input type="checkbox" id="verFolhas"><span data-t="ex.ver">Ver folhas na pré-visualização</span></label>
+        <label class="chk"><input type="checkbox" id="saltar" checked><span data-t="ex.saltar">Saltar folhas vazias</span></label>
+        <button id="pdfFolhas" class="primario"><span data-t="ex.pdf_folhas">PDF em folhas</span> <span id="nfolhas"></span></button>
+      </div>
+      <p id="ex-estado" class="ex-estado" aria-live="polite"></p>
+    </div>
     <div class="tela"><div id="preview"></div></div>
     <p class="nota-vista"><span data-t="ui.ver"></span> <span id="total"></span></p>
     <h2 data-t="ui.pecas">Peças</h2>
@@ -65,7 +86,10 @@
 </footer>
 
 <script src="vendor/clipper.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/svg2pdf.umd.min.js"></script>
 <script src="js/geom.js"></script>
+<script src="js/exportar.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/modelos/almofada-coracao.js"></script>
 <script src="js/modelos/soutien-pos-mastectomia.js"></script>
