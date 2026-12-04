@@ -185,16 +185,18 @@
     const L = layout(pieces, opts.larguraMesa || 600, 15);
     const M = 10; // margem do documento
     let extraH = 0;
-    if (!laser) extraH = 70; // quadrado de teste + legenda
-    const W = Math.max(L.w, laser ? 0 : 140) + 2 * M, H = L.h + 2 * M + extraH;
+    const comTeste = !laser && !opts.semTeste;
+    if (comTeste) extraH = 70; // quadrado de teste + legenda
+    const W = Math.max(L.w, comTeste ? 140 : 0) + 2 * M, H = L.h + 2 * M + extraH;
     const o = [];
     o.push(`<?xml version="1.0" encoding="UTF-8"?>`);
     o.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">`);
     o.push(`<title>${esc(opts.titulo || 'ABRI')}</title>`);
     if (opts.meta) o.push(`<desc>${esc(opts.meta)}</desc>`);
     o.push(`<g id="pecas" transform="translate(${M} ${M})" fill="none" stroke-linejoin="round">`);
-    const caixas = [];
+    const caixas = [], formas = [];
     for (const pc of pieces) {
+      [pc.cut].concat((pc.grades || []).map(g => g.cut)).forEach(P => formas.push(P.map(p => [p[0] + pc.dx + M, p[1] + pc.dy + M])));
       { const b = bbox([pc.cut].concat((pc.grades || []).map(g => g.cut))); caixas.push({ x0: b.x0 + pc.dx + M - 3, y0: b.y0 + pc.dy + M - 3, x1: b.x1 + pc.dx + M + 3, y1: b.y1 + pc.dy + M + 3 }); }
       const tr = P => P.map(p => [p[0] + pc.dx, p[1] + pc.dy]);
       o.push(`<g id="peca-${pc.id}">`);
@@ -251,7 +253,7 @@
       o.push(`</g>`);
     }
     o.push(`</g>`);
-    if (!laser) {
+    if (comTeste) {
       const y = L.h + M + 15;
       caixas.push({ x0: M, y0: y, x1: Math.min(W, M + 230), y1: y + 52 });
       o.push(`<g id="teste" transform="translate(${M} ${y})" font-family="Asap, Arial, sans-serif" fill="#111">`);
@@ -261,9 +263,18 @@
       o.push(`</g>`);
     }
     o.push(`</svg>`);
-    return { svg: o.join('\n'), w: W, h: H, caixas };
+    return { svg: o.join('\n'), w: W, h: H, caixas, formas };
   }
 
-  G.ABRI_GEOM = { cubic, path, add, sub, mul, dist, lerp, polyLength, dedupe, area, bbox, along, locate, offset, clip, finishPiece, unfold, layout, toSVG };
+  function tocaRect(polys, x0, y0, x1, y1) {
+    const R = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    return polys.some(P => {
+      const b = bbox([P]);
+      if (b.x1 < x0 || b.x0 > x1 || b.y1 < y0 || b.y0 > y1) return false;
+      return clip([P], R).some(Q => Math.abs(area(Q)) > 1);
+    });
+  }
+
+  G.ABRI_GEOM = { tocaRect, cubic, path, add, sub, mul, dist, lerp, polyLength, dedupe, area, bbox, along, locate, offset, clip, finishPiece, unfold, layout, toSVG };
   if (typeof module !== 'undefined') module.exports = G.ABRI_GEOM;
 })(typeof window !== 'undefined' ? window : globalThis);

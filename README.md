@@ -34,7 +34,7 @@ lateral (cava, para cobrir cicatrizes), volume da taça, altura das costas e da 
   da impressora configuráveis, salta folhas vazias. 1.ª página = mapa de montagem com a grelha e instruções; cada folha
   tem coordenada (A1, B1…), faixa de sobreposição azul clara, linha tracejada «alinhar aqui», alvos vermelhos de
   registo iguais nas duas folhas vizinhas e indicação das folhas que juntam à direita e em baixo. Opção «ver folhas
-  na pré-visualização». Escala verificada: o quadrado de teste mede 50,0 mm no PDF.
+  na pré-visualização». Nas folhas só vão as peças: o quadrado de teste 5 × 5 cm e a legenda ficam no mapa (também impresso a 100 %), e uma folha só sai se a forma real de uma peça lhe tocar (não basta o rectângulo envolvente). Escala verificada: o quadrado mede 50,0 mm no PDF.
 - As peças dispõem-se por filas até à **largura útil da mesa** (por defeito 600 mm).
 - O URL guarda a configuração (`#m=…&largura=…`): copiar o link para partilhar um molde com colegas.
 

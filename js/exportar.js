@@ -37,7 +37,8 @@
       const tiles = [];
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         const x0 = c * sx, y0 = r * sy;
-        const vazio = o.caixas ? !o.caixas.some(b => b.x1 > x0 && b.x0 < x0 + ax && b.y1 > y0 && b.y0 < y0 + ay) : false;
+        const vazio = o.formas && G.ABRI_GEOM ? !G.ABRI_GEOM.tocaRect(o.formas, x0, y0, x0 + ax, y0 + ay)
+          : o.caixas ? !o.caixas.some(b => b.x1 > x0 && b.x0 < x0 + ax && b.y1 > y0 && b.y0 < y0 + ay) : false;
         tiles.push({ c, r, x0, y0, vazio, nome: String.fromCharCode(65 + (c % 26)) + (c >= 26 ? Math.floor(c / 26) : '') + (r + 1) });
       }
       const usadas = tiles.filter(t => !(o.saltarVazias && t.vazio)).length;
@@ -78,7 +79,7 @@
     let yy = m + 18;
     info.forEach(s => { const L = pdf.splitTextToSize(s, g.pw - 2 * m - 4); pdf.text(L, m + 2, yy); yy += L.length * 4.6 + 1; });
     // miniatura
-    const boxW = g.pw - 2 * m - 4, boxH = g.ph - yy - m - 6;
+    const boxW = g.pw - 2 * m - 4, boxH = g.ph - yy - m - 6 - 62;
     const k = Math.min(boxW / W, boxH / H), mw = W * k, mh = H * k;
     const mx = m + 2 + (boxW - mw) / 2, my = yy + 4;
     await pdf.svg(el, { x: mx, y: my, width: mw, height: mh });
@@ -92,6 +93,16 @@
       pdf.setTextColor(skip ? 170 : 35, skip ? 170 : 100, skip ? 170 : 255);
       pdf.text(skip ? '—' : tl.nome, x + 1.5, y + 5);
     });
+
+    // quadrado de teste em tamanho real + legenda (a página do mapa também se imprime a 100 %)
+    const qy = g.ph - m - 54;
+    pdf.setDrawColor(17, 17, 17); pdf.setLineWidth(0.35); pdf.setLineDashPattern([], 0);
+    pdf.rect(m + 2, qy, 50, 50);
+    pdf.setFontSize(9); pdf.setTextColor(17, 17, 17);
+    pdf.text('5 × 5 cm', m + 27, qy + 26, { align: 'center' });
+    pdf.setFontSize(8.5); pdf.setTextColor(60, 60, 60);
+    let ly = qy + 4;
+    (o.legenda || []).forEach(sx => { const L = pdf.splitTextToSize(sx, g.pw - 2 * m - 62); pdf.text(L, m + 58, ly); ly += L.length * 4 + 1.5; });
 
     // 2) folhas
     for (let i = 0; i < ativas.length; i++) {

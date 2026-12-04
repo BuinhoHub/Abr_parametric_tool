@@ -116,18 +116,21 @@
 
   // ---- geração ----
   let ultimo = null, pend = false;
-  function gerar() {
+  function gerar(extra) {
     const m = mod(), v = st.v[m.id];
     let pieces = m.build(v, t);
     if (st.modo !== 'molde') pieces = pieces.map(GEO.unfold);
     const meta = 'ABRI · ' + t(m.nome) + ' · ' + JSON.stringify(v);
     const out = GEO.toSVG(pieces, {
-      modo: st.modo, larguraMesa: st.mesa, titulo: 'ABRI — ' + t(m.nome), meta,
+      modo: st.modo, larguraMesa: st.mesa, titulo: 'ABRI — ' + t(m.nome), meta, semTeste: !!(extra && extra.semTeste),
       txtDobra: t('txt.dobra'),
       textos: pc => [pc.nome, (pc.qty > 1 ? '× ' + pc.qty : '× 1') + ' · ' + pc.material],
-      legenda: [t(m.nome) + ' — ' + resumo(m, v), t('leg.corte'), t('leg.escala'), 'abri.buinho.pt']
+      legenda: legenda(m, v)
     });
     return { pieces, out };
+  }
+  function legenda(m, v) {
+    return [t(m.nome) + ' — ' + resumo(m, v), t('leg.corte'), t('leg.escala'), 'abri.buinho.pt'];
   }
   function resumo(m, v) {
     return m.params.filter(p => p.tipo === 'num' && p.un === 'cm' && !p.se).slice(0, 4).map(p => t('p.' + p.id) + ' ' + v[p.id] + ' cm').join(' · ');
@@ -137,7 +140,7 @@
     requestAnimationFrame(() => {
       pend = false;
       try {
-        ultimo = gerar();
+        ultimo = gerar(); folhasCache = null;
         $('#preview').className = st.modo === 'molde' ? '' : 'laser';
         $('#preview').innerHTML = ultimo.out.svg.replace(/^<\?xml[^>]*>\s*/, '');
         $('#total').textContent = t('ui.total') + ': ' + (ultimo.out.w / 10).toFixed(1) + ' × ' + (ultimo.out.h / 10).toFixed(1) + ' cm';
@@ -161,17 +164,24 @@
     const nums = m.params.filter(p => p.tipo === 'num' && p.un === 'cm').slice(0, 2).map(p => v[p.id]).join('x');
     return `abri_${m.id}_${nums}_${st.modo.replace('+', '-')}`;
   }
+  let folhasCache = null;
+  function semTeste() {
+    if (!folhasCache) folhasCache = gerar({ semTeste: true }).out;
+    return folhasCache;
+  }
   function optsFolhas() {
+    const f = semTeste();
     return {
       papel: $('#papel').value, orient: $('#orient').value,
       sobrepor: Math.max(0, +$('#sobrepor').value || 0), margem: Math.max(3, +$('#margemImp').value || 10),
-      saltarVazias: $('#saltar').checked, caixas: ultimo ? ultimo.out.caixas : null,
+      saltarVazias: $('#saltar').checked, caixas: f.caixas, formas: f.formas,
+      legenda: legenda(mod(), st.v[mod().id]),
       t, titulo: 'ABRI — ' + t(mod().nome)
     };
   }
   function contarFolhas() {
     if (!ultimo || !window.ABRI_EXPORT) return;
-    const o = optsFolhas(), g = ABRI_EXPORT.grelha(ultimo.out.w, ultimo.out.h, o);
+    const o = optsFolhas(), f = semTeste(), g = ABRI_EXPORT.grelha(f.w, f.h, o);
     $('#nfolhas').textContent = t('ex.n_folhas', { n: g.usadas });
     const svg = $('#preview svg');
     if (!svg) return;
@@ -183,7 +193,7 @@
       const skip = o.saltarVazias && tl.vazio;
       const r = document.createElementNS(NS, 'rect');
       r.setAttribute('x', tl.x0); r.setAttribute('y', tl.y0);
-      r.setAttribute('width', Math.min(g.ax, ultimo.out.w - tl.x0)); r.setAttribute('height', Math.min(g.ay, ultimo.out.h - tl.y0));
+      r.setAttribute('width', Math.min(g.ax, f.w - tl.x0)); r.setAttribute('height', Math.min(g.ay, f.h - tl.y0));
       r.setAttribute('fill', skip ? 'rgba(0,0,0,0.04)' : 'rgba(35,100,255,0.04)');
       r.setAttribute('stroke', skip ? '#bbb' : '#2364ff'); r.setAttribute('stroke-width', '1px');
       r.setAttribute('vector-effect', 'non-scaling-stroke'); r.setAttribute('stroke-dasharray', '6 4');
@@ -208,9 +218,9 @@
         await ABRI_EXPORT.pdfInteiro(out.svg, out.w, out.h, nome, { titulo: 'ABRI — ' + t(mod().nome) });
         $('#ex-estado').textContent = t('ex.pronto', { f: nome });
       } else {
-        const o = optsFolhas();
+        const o = optsFolhas(), f = semTeste();
         const nome = nomeBase() + '_folhas-' + o.papel + '.pdf';
-        await ABRI_EXPORT.pdfFolhas(out.svg, out.w, out.h, nome, o);
+        await ABRI_EXPORT.pdfFolhas(f.svg, f.w, f.h, nome, o);
         $('#ex-estado').textContent = t('ex.pronto', { f: nome });
       }
     } catch (e) {
